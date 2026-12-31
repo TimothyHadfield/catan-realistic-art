@@ -88,7 +88,7 @@ def wood(v):
     leaf = mat('leaf', '#3f6a20', .8, rnd=.2, noise=.35, nscale=6, bump=.8, bscale=7)
     B = [blob('bush%d' % i, leaf, 4, .45, 2.8, i, (1, 1, .85)) for i in range(3)]
     zf = nearest(x, y, z)
-    for a, b in scatter(rng, 95, lambda a, b: True, .108, .25, edge=.085):
+    for a, b in scatter(rng, 95, lambda a, b: True, .104, .25, edge=.135):
         r = math.hypot(a, b); s = rng.uniform(.27, .36) * (.70 + .36 * min(1, max(0, (r - .3) / .4)))
         if b < -.45: s *= .86
         if rng.random() < .13: put(rng.choice(B), (a, b, zf(a, b) + s * .22), (0, 0, rng.uniform(0, 6)), s * .24)
