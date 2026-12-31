@@ -3,8 +3,8 @@ import numpy as np
 src = open(__file__.replace('palette.py', 'post.py'), encoding='utf8').read()
 exec(src[src.index('def s2l'):src.index('# mean colour each terrain')])
 # allowed natural range per terrain: OKLCH lightness, chroma, hue
-B = dict(wood=((.27, .36), (.05, .08), (135, 150)), brick=((.46, .60), (.10, .14), (36, 46)), sheep=((.60, .72), (.09, .13), (128, 140)), wheat=((.80, .88), (.12, .155), (82, 92)),
-         ore=((.52, .68), (.015, .04), (245, 262)), desert=((.88, .94), (.02, .045), (75, 90)), sea=((.40, .50), (.07, .10), (235, 246)), gold=((.30, .50), (.03, .08), (300, 420)), fog=((.76, .95), (.005, .04), (240, 270)))
+B = dict(wood=((.335, .38), (.06, .09), (134, 148)), brick=((.46, .60), (.10, .14), (36, 46)), sheep=((.60, .72), (.09, .13), (128, 140)), wheat=((.79, .84), (.13, .155), (80, 88)),
+         ore=((.52, .68), (.015, .04), (245, 262)), desert=((.86, .90), (.04, .06), (76, 88)), sea=((.40, .50), (.07, .10), (235, 246)), gold=((.22, .52), (.02, .08), (290, 430)), fog=((.76, .95), (.005, .04), (240, 270)))
 K = list(B); M = [CVD[k].T for k in CVD]; rng = np.random.RandomState(1)
 lo = np.array([[r[0] for r in B[k]] for k in K]); hi = np.array([[r[1] for r in B[k]] for k in K])
 def rgb(P): h = np.radians(P[:, 2]); return unlab(np.stack([P[:, 0], P[:, 1] * np.cos(h), P[:, 1] * np.sin(h)], 1))

@@ -12,7 +12,7 @@ COL = dict(red='#d2463c', blue='#3d74d6', white='#ece6d8', orange='#e8892f', gre
 shade = lambda c, k: tuple(np.clip(lin(c) * k, 0, 1))
 DARK = '#241d18'
 
-def paint(c, k=1, n='paint'): return mat(n, shade(c, k), .38, coat=.35, bump=.06, bscale=14, noise=.05, nscale=9)
+def paint(c, k=1, n='paint'): return mat(n, shade(c, k), .45, coat=.10, spec=.2, bump=.06, bscale=14, noise=.05, nscale=9)
 
 def gable(w, l, h, roof, x=0, y=0, z=0, wall=None, top=None):
     """a house body, ridge running north-south so the gable faces the viewer"""
@@ -198,7 +198,7 @@ FR = dict(town=(48, .86, .96, 150, (0, 0, .24)), city=(48, 1.12, 1.10, 150, (0, 
           wall=(48, 1.45, .56, 130, (0, 0, .15)), metro=(56, .70, 1.5, 130, (0, 0, .66)), token=(20, .92, .92, 160, (0, 0, .03)), pier=(20, 1.08, .30, 130, (0, 0, .03)), die=(24, 1.24, 1.34, 100, (0, 0, .5)), res=(62, 1.16, 1.16, 150, (0, 0, .38)))
 def fill():
     """a soft second light from the viewer's side, so fronts show the player's true colour. No shadow of its own"""
-    L = bpy.data.lights.new('fill', 'SUN'); L.energy = 1.5; L.angle = math.radians(40); L.use_shadow = False
+    L = bpy.data.lights.new('fill', 'SUN'); L.energy = 1.15; L.angle = math.radians(40); L.use_shadow = False
     o = bpy.data.objects.new('fill', L); bpy.context.scene.collection.objects.link(o); o.rotation_euler = Vector((.15, .85, -.5)).to_track_quat('-Z', 'Y').to_euler()
 os.makedirs(OUT, exist_ok=True)
 for name in NAMES:

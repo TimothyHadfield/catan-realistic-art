@@ -20,8 +20,8 @@ hx = lambda h: np.array([int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)])
 tohex = lambda c: '#%02x%02x%02x' % tuple(int(round(v * 255)) for v in np.clip(c, 0, 1))
 
 # mean colour each terrain is moved to (keeps its texture). Chosen so no pair is close, colour-blind sight included
-TARGET = dict(wood='#1c3112', brick='#b3532a', sheep='#7dab6c', wheat='#fcbf40', ore='#687988', desert='#f2e8d2', gold='#5e4534', fog='#b6c6d3')
-SEA = '#10517d'
+TARGET = dict(wood='#293e1b', brick='#b25729', sheep='#7ca772', wheat='#f7b733', ore='#687889', desert='#e9ddc0', gold='#291410', fog='#afbed8')
+SEA = '#015681'
 
 def load(n): return np.asarray(Image.open(os.path.join(SRC, n + '.png')).convert('RGBA')).astype(float) / 255
 def exists(n): return os.path.exists(os.path.join(SRC, n + '.png'))
@@ -48,10 +48,12 @@ for f in sorted(glob.glob(os.path.join(SRC, '*.png'))):
     w = np.clip((d - .035) / .06, 0, 1)[..., None]                     # the sandy margin keeps its own colour
     w = np.maximum(w, (Y > 0)[..., None] * (d < 0)[..., None] * 1.0)   # things that poke over the top edge
     if k in ('wood', 'ore'): gain = 1.0
-    else: gain = .85
+    else: gain = dict(wheat=.70, desert=.75).get(k, .85)
     G = L.copy(); G[..., 0] = t[0] + (L[..., 0] - m[0]) * gain; G[..., 1:] = L[..., 1:] + (t[1:] - m[1:])
     if k in ('sheep', 'ore'): keep = np.clip((L[..., 0] - .86) / .08, 0, 1)[..., None]; G = G * (1 - keep) + L * keep   # white wool and snow stay white
     if k == 'sheep': keep = np.clip((.42 - L[..., 0]) / .08, 0, 1)[..., None]; G = G * (1 - keep) + L * keep
+    if k == 'gold': keep = np.clip((L[..., 2] - .085) / .03, 0, 1)[..., None]; G = G * (1 - keep) + L * keep              # nuggets and veins stay gold
+    if k == 'desert': G[..., 2] = np.maximum(G[..., 2], .046); G[..., 1] = np.maximum(G[..., 1], .004)                    # warm shadows on sand
     c = l2s(unlab(G * w + L * (1 - w)))
     a = np.dstack([c, a[..., 3]])
     means.setdefault(k, []).append(s2l(c)[see].mean(0)); sizes[n] = save(a, n, 80)
