@@ -1,0 +1,89 @@
+name: render
+on:
+  workflow_dispatch:
+    inputs:
+      jobs:
+        description: 'JSON list of {"id","s" script,"n" names,"x" options}'
+        required: true
+        default: '[{"id":"tiles","s":"tiles.py","n":"wood0","x":"draft"},{"id":"pieces","s":"pieces.py","n":"town_red","x":"draft"}]'
+      parallel:
+        description: 'computers at once (1 or 2)'
+        required: true
+        type: choice
+        options: ['1', '2']
+        default: '1'
+      reuse:
+        description: 'run ids whose raw renders are reused, oldest first, space separated'
+        required: false
+        default: ''
+      shots:
+        description: 'pack and take screenshots'
+        type: boolean
+        default: true
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: render
+env:
+  BL: blender-5.2.5-linux-x64
+  BL_SHA: 6a93f1316ea794dec3027129fbc05f48b368184be25a8f993dd0301a6020a204
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(inputs.parallel) }}
+      matrix:
+        job: ${{ fromJSON(inputs.jobs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: c
+        uses: actions/cache@v4
+        with: { path: 'blender.tar.xz', key: 'blender-5.2.5-linux-x64' }
+      - if: steps.c.outputs.cache-hit != 'true'
+        run: curl -fsSL -o blender.tar.xz https://download.blender.org/release/Blender5.2/$BL.tar.xz
+      - run: |
+          echo "$BL_SHA  blender.tar.xz" | sha256sum -c -
+          tar -xf blender.tar.xz
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libxrender1 libxi6 libxkbcommon0 libsm6 libgl1 libegl1 libxxf86vm1 libxfixes3 >/dev/null
+      - env:
+          S: ${{ matrix.job.s }}
+          N: ${{ matrix.job.n }}
+          X: ${{ matrix.job.x }}
+        run: ./$BL/blender --background --factory-startup --python-exit-code 1 --python "src/$S" -- raw "$N" $X | grep -vE '^Fra:|^$'
+        shell: bash
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'raw-${{ matrix.job.id }}', path: raw, retention-days: 14 }
+  finish:
+    needs: render
+    if: ${{ !cancelled() && inputs.shots }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: collect renders
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REUSE: ${{ inputs.reuse }}
+        run: |
+          mkdir -p raw
+          for r in $REUSE ${{ github.run_id }}; do
+            rm -rf dl; gh run download "$r" -R "$GITHUB_REPOSITORY" -p 'raw-*' -D dl
+            find dl -name '*.png' -exec cp -f {} raw/ \;
+          done
+          ls raw | wc -l
+      - run: |
+          pip install -q pillow numpy
+          python src/post.py raw mock/art
+          curl -fsSL -o mock/board-art.js https://timothyhadfield.github.io/catan-statistics/js/board-art.js
+      - run: |
+          npm init -y >/dev/null; npm i -s playwright
+          npx playwright install --with-deps webkit >/dev/null
+          node src/shot.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: result, path: "mock\nshots", retention-days: 14 }

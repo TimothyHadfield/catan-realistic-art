@@ -1,0 +1,6 @@
+raw/
+shots/
+mock/art/
+mock/board-art.js
+__pycache__/
+*.blend
