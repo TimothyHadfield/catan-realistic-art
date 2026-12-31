@@ -20,7 +20,7 @@ hx = lambda h: np.array([int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)])
 tohex = lambda c: '#%02x%02x%02x' % tuple(int(round(v * 255)) for v in np.clip(c, 0, 1))
 
 # mean colour each terrain is moved to (keeps its texture). Chosen so no pair is close, colour-blind sight included
-TARGET = dict(wood='#293e1b', brick='#b25729', sheep='#7ca772', wheat='#f7b733', ore='#687889', desert='#e9ddc0', gold='#291410', fog='#afbed8')
+TARGET = dict(wood='#293e1b', brick='#b25729', sheep='#7ca772', wheat='#f7b733', ore='#687889', desert='#e9ddc0', gold='#120809', fog='#afbed8')
 SEA = '#015681'
 
 def load(n): return np.asarray(Image.open(os.path.join(SRC, n + '.png')).convert('RGBA')).astype(float) / 255
@@ -52,7 +52,9 @@ for f in sorted(glob.glob(os.path.join(SRC, '*.png'))):
     G = L.copy(); G[..., 0] = t[0] + (L[..., 0] - m[0]) * gain; G[..., 1:] = L[..., 1:] + (t[1:] - m[1:])
     if k in ('sheep', 'ore'): keep = np.clip((L[..., 0] - .86) / .08, 0, 1)[..., None]; G = G * (1 - keep) + L * keep   # white wool and snow stay white
     if k == 'sheep': keep = np.clip((.42 - L[..., 0]) / .08, 0, 1)[..., None]; G = G * (1 - keep) + L * keep
-    if k == 'gold': keep = np.clip((L[..., 2] - .085) / .03, 0, 1)[..., None]; G = G * (1 - keep) + L * keep              # nuggets and veins stay gold
+    if k == 'gold':                                                    # nuggets stay gold on near-black earth; only the purest, or the tile's mean drifts to the forest's
+        keep = np.clip((L[..., 2] - .118) / .03, 0, 1)[..., None]; m = (L[see] * (1 - keep[see])).sum(0) / (1 - keep[see]).sum()
+        G[..., 0] = t[0] + (L[..., 0] - m[0]) * .6; G[..., 1:] = L[..., 1:] + (t[1:] - m[1:]); G = G * (1 - keep) + L * keep
     if k == 'desert': G[..., 2] = np.maximum(G[..., 2], .046); G[..., 1] = np.maximum(G[..., 1], .004)                    # warm shadows on sand
     c = l2s(unlab(G * w + L * (1 - w)))
     a = np.dstack([c, a[..., 3]])

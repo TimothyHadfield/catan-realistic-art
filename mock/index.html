@@ -111,7 +111,7 @@ function real() {
   if (X) {
     seaE.forEach((e, i) => { const [a, b] = E[e].v, mx = (pt(a)[0] + pt(b)[0]) / 2, my = (pt(a)[1] + pt(b)[1]) / 2, l = Math.hypot(mx, my); h += spr('sea-' + COLS[i][0], 'ship', mx + mx / l * 9, my + my / l * 9 + .12 * U, .85); });
     V.map((_, v) => v).filter(v => free(v) && near(v).length === 3 && !PORTS.some(p => E[p.e].v.includes(v))).slice(0, 12).forEach((v, i) => { const [x, y] = pt(v), c = COLS[i % 6][0]; h += spr('ck-' + c, i < 6 ? 'knight' : 'knightoff', x, y + .18 * U, .82); });
-    h += spr('sea-bits', 'pirate', 3.45 * U, 3.0 * U, .80) + spr('ck-bits', 'barb', -3.35 * U, -2.75 * U, .72);
+    h += spr('sea-bits', 'pirate', 3.45 * U, 3.0 * U, .80) + spr('ck-bits', 'barb', -2.45 * U, 4.15 * U, .72);
     vO.map((o, v) => v).filter(v => vO[v] && vO[v][1] === 2).slice(3, 6).forEach((v, k) => { const [x, y] = pt(v); h += spr('ck-bits', 'metro' + k, x + .02 * U, y + .30 * U, .74); });
   }
   return wrap(h);
