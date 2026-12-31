@@ -226,3 +226,19 @@ def ground(x, y, z, F, col, m):
     at.data.foreach_set('color', np.concatenate([np.clip(col, 0, 1), np.ones((len(x), 1))], 1).ravel().astype(np.float32))
     me.polygons.foreach_set('use_smooth', [True] * len(me.polygons)); me.materials.append(m)
     return put(me)
+
+# ---------------------------------------------------------------- shared by the pasture and the wool card
+def sheep(wool, dark, coll):
+    """one sheep, 1 unit long, facing +x"""
+    V, F = ico(4); rng = np.random.RandomState(4)
+    C = rng.normal(size=(90, 3)); C /= np.linalg.norm(C, axis=1)[:, None]
+    dd = np.sort(np.arccos(np.clip(V @ C.T, -1, 1)), 1)
+    V = V * (1 + .13 * np.sqrt(np.clip(1 - (dd[:, 0] / .27) ** 2, 0, 1)))[:, None] * np.array([.40, .27, .27]) + np.array([0, 0, .42])
+    L = [put(mesh('wool', V, F, wool, True), coll=coll)]
+    L.append(put(blob('head', dark, 3, .03, 1, 1, (.15, .095, .11)), (.45, 0, .50), (0, .5, 0), coll=coll))
+    L.append(put(blob('cap', wool, 3, .15, 3, 2, (.10, .10, .07)), (.37, 0, .62), coll=coll))
+    for s in (-1, 1): L.append(put(blob('ear', dark, 2, 0, 1, 0, (.03, .075, .02)), (.40, s * .13, .55), (s * .4, 0, 0), coll=coll))
+    for x in (-.22, .2):
+        for y in (-.12, .12):
+            o = tube((x, y, 0), (x, y, .26), .032, dark, 8)
+            bpy.context.scene.collection.objects.unlink(o); coll.objects.link(o)

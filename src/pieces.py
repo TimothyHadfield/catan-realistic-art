@@ -24,14 +24,14 @@ def gable(w, l, h, roof, x=0, y=0, z=0, wall=None, top=None):
 def window(x, y, z, m, w=.07, h=.10): box(x, y, z, w, .02, h, m, .004)
 
 def town(c):
-    W, T, D = paint(c, 1.0), paint(c, .72, 'roof'), mat('dark', DARK, .5)
+    W, T, D = paint(c, 1.0), paint(c, .90, 'roof'), mat('dark', DARK, .5)
     gable(.50, .46, .30, .30, wall=W, top=T)
     box(0, -.235, 0, .13, .03, .19, D, .006)
     for s in (-1, 1): window(s * .165, -.232, .11, D)
     box(.14, .10, .40, .09, .09, .24, W, .008)
 
 def city(c):
-    W, T, D = paint(c, 1.0), paint(c, .72, 'roof'), mat('dark', DARK, .5)
+    W, T, D = paint(c, 1.0), paint(c, .90, 'roof'), mat('dark', DARK, .5)
     gable(.50, .50, .30, .26, x=.24, wall=W, top=T)
     box(.24, -.255, 0, .13, .03, .19, D, .006)
     for s in (-1, 1): window(.24 + s * .165, -.252, .11, D)
@@ -93,23 +93,24 @@ def barb():
     for z in (.45, .66): sail(st, 0, .655, z, z + .07, .137, .99)
     sh = [mat('s%d' % i, k, .5) for i, k in enumerate(('#d9b54a', '#7d8a93'))]
     for i in range(6):
-        o = tube((-.36 + i * .145, -.135, .15), (-.36 + i * .145, -.165, .155), .058, sh[i % 2], 20)
+        o = tube((-.36 + i * .145, -.125, .175), (-.36 + i * .145, -.160, .185), .050, sh[i % 2], 20)
 
 def robber():
-    """a hooded watcher: a heavy cloak, an empty hood, a staff. Near-black; the pale rim is added in post"""
-    c, dk = mat('cloak', '#38343f', .75, noise=.12, nscale=6, bump=.2, bscale=8), mat('void', '#060507', 1, spec=0)
+    """our own bandit: a wide hat, a broad cloak, a loot sack. Near-black; the pale rim is added in post"""
+    c, h = mat('cloak', '#3a3540', .75, noise=.12, nscale=6, bump=.2, bscale=8), mat('hat', '#2a262e', .7, noise=.1, nscale=8)
     V, F, n = [], [], 72
-    prof = [(.27, 0), (.275, .03), (.235, .20), (.20, .38), (.185, .47), (.155, .54), (.10, .58)]
+    prof = [(.29, 0), (.295, .03), (.265, .20), (.235, .36), (.19, .47), (.11, .53)]
     for r, z in prof:
         for i in range(n):
-            a = 2 * math.pi * i / n; f = 1 + .055 * math.sin(a * 9 + 1) * (1 - z / .6) ; V.append((r * f * math.cos(a), r * f * .86 * math.sin(a), z))
+            a = 2 * math.pi * i / n; f = 1 + .05 * math.sin(a * 8 + 1) * (1 - z / .55); V.append((r * f * math.cos(a), r * f * .86 * math.sin(a), z))
     for j in range(len(prof) - 1): F += [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for i in range(n)]
     put(mesh('cloak', V, F, c, True))
-    H = blob('hood', c, 4, .02, 1, 1, (.155, .165, .175)); put(H, (0, .0, .68)); revolve([(.10, .0), (.045, .09), (.004, .17)], c, 24, (0, .05, .79))
-    put(blob('void', dk, 4, 0, 1, 0, (.095, .06, .115)), (0, -.125, .665))
-    e = mat('eye', '#ffd27a', .4);
-    for s in (-1, 1): put(blob('eye', e, 2, 0, 1, 0, (.016, .012, .012)), (s * .036, -.184, .685))
-    w = mat('staff', '#6b4a2c', .7); tube((.27, -.10, 0), (.25, -.08, .92), .020, w)
+    put(blob('face', mat('face', '#b98a66', .7), 4, 0, 1, 0, (.115, .11, .13)), (0, -.01, .60))
+    put(blob('scarf', mat('scarf', '#8c2f28', .85, noise=.15, nscale=9), 4, .06, 3, 2, (.135, .13, .085)), (0, -.015, .535))
+    o = revolve([(.30, 0), (.305, .015), (.29, .028), (.15, .035), (.135, .10), (.125, .19), (.095, .215), (.004, .20)], h, 48, (0, 0, .675)); o.rotation_euler = (math.radians(-7), 0, 0)
+    revolve([(.147, .045), (.15, .05), (.146, .085), (.142, .088)], mat('band', '#b08a4a', .6), 48, (0, 0, .675)).rotation_euler = (math.radians(-7), 0, 0)
+    put(blob('sack', mat('sack', '#b79a68', .95, noise=.2, nscale=12, bump=.4, bscale=16), 4, .10, 1.8, 3, (.155, .14, .17)), (.27, -.13, .16))
+    revolve([(.05, 0), (.035, .03), (.06, .08)], mat('neck', '#a08453', .9), 16, (.25, -.12, .31))
 
 def knight(c, on):
     S, P, D = mat('steel', '#c3c9d2', .28, metal=.75), paint(c), mat('dark', '#15130f', .8); G = mat('gold', '#ffc94a', .3, metal=.8)
@@ -195,11 +196,15 @@ def res(r):
 FR = dict(town=(48, .86, .96, 150, (0, 0, .24)), city=(48, 1.12, 1.10, 150, (0, 0, .30)), road=(40, 1.0, 1.0, 130, (0, 0, .05)), ship=(56, 1.0, 1.1, 130, (0, 0, .38)),
           pirate=(56, 1.3, 1.3, 130, (0, 0, .42)), barb=(56, 1.3, 1.2, 130, (0, 0, .42)), robber=(56, .90, 1.1, 160, (.02, 0, .38)), knight=(58, .90, 1.16, 150, (0, 0, .50)), knightoff=(50, 1.35, .80, 150, (0, 0, .15)),
           wall=(48, 1.45, .56, 130, (0, 0, .15)), metro=(56, .70, 1.5, 130, (0, 0, .66)), token=(20, .92, .92, 160, (0, 0, .03)), pier=(20, 1.08, .30, 130, (0, 0, .03)), die=(24, 1.24, 1.34, 100, (0, 0, .5)), res=(62, 1.16, 1.16, 150, (0, 0, .38)))
+def fill():
+    """a soft second light from the viewer's side, so fronts show the player's true colour. No shadow of its own"""
+    L = bpy.data.lights.new('fill', 'SUN'); L.energy = 1.5; L.angle = math.radians(40); L.use_shadow = False
+    o = bpy.data.objects.new('fill', L); bpy.context.scene.collection.objects.link(o); o.rotation_euler = Vector((.15, .85, -.5)).to_track_quat('-Z', 'Y').to_euler()
 os.makedirs(OUT, exist_ok=True)
 for name in NAMES:
     kind, _, c = name.partition('_'); base = kind.rstrip('0123456789'); num = kind[len(base):]
-    t, w, h, ppu, tgt = FR[base]
-    sc = reset(); camera(sc, t, w, h, ppu, tgt, flat=False)
+    t, w, h, ppu, tgt = FR[base]; ppu *= 1.6
+    sc = reset(); fill(); camera(sc, t, w, h, ppu, tgt, flat=False)
     c = COL.get(c)
     {'town': lambda: town(c), 'city': lambda: city(c), 'road': lambda: road(c, int(num)), 'ship': lambda: ship(c), 'knight': lambda: knight(c, True), 'knightoff': lambda: knight(c, False),
      'robber': robber, 'pirate': pirate, 'barb': barb, 'wall': wall, 'metro': lambda: metro(int(num)), 'token': token, 'pier': pier, 'die': lambda: die(int(num)), 'res': lambda: res(int(num))}[base]()

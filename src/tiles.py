@@ -7,7 +7,7 @@ from lib import *
 args = sys.argv[sys.argv.index('--') + 1:]
 OUT, NAMES = args[0], args[1].split(',')
 FLAT, DRAFT = 'flat' in args, 'draft' in args
-TILT, WU, HU, PPU = 32, 2.0, 2.4, 140          # picture = 2.0 x 2.4 hex radii, hexagon centre = picture centre
+TILT, WU, HU, PPU = 32, 2.0, 2.4, 240          # picture = 2.0 x 2.4 hex radii, hexagon centre = picture centre
 PATH = lin('#c9b184')                          # the sandy margin all tiles share; roads lie on it
 
 def scatter(rng, n, fn, dmin, rmin=0, tries=6000, edge=.1):
@@ -45,21 +45,6 @@ def conifer(m, bark, seed, layers=8):
     me.materials.append(bark)
     for p in list(me.polygons)[-6:]: p.material_index = 1
     return me
-
-def sheep(wool, dark, coll):
-    """one sheep, 1 unit long, facing +x"""
-    V, F = ico(4); rng = np.random.RandomState(4)
-    C = rng.normal(size=(90, 3)); C /= np.linalg.norm(C, axis=1)[:, None]
-    dd = np.sort(np.arccos(np.clip(V @ C.T, -1, 1)), 1)
-    V = V * (1 + .13 * np.sqrt(np.clip(1 - (dd[:, 0] / .27) ** 2, 0, 1)))[:, None] * np.array([.40, .27, .27]) + np.array([0, 0, .42])
-    L = [put(mesh('wool', V, F, wool, True), coll=coll)]
-    L.append(put(blob('head', dark, 3, .03, 1, 1, (.15, .095, .11)), (.45, 0, .50), (0, .5, 0), coll=coll))
-    L.append(put(blob('cap', wool, 3, .15, 3, 2, (.10, .10, .07)), (.37, 0, .62), coll=coll))
-    for s in (-1, 1): L.append(put(blob('ear', dark, 2, 0, 1, 0, (.03, .075, .02)), (.40, s * .13, .55), (s * .4, 0, 0), coll=coll))
-    for x in (-.22, .2):
-        for y in (-.12, .12):
-            o = tube((x, y, 0), (x, y, .26), .032, dark, 8)
-            bpy.context.scene.collection.objects.unlink(o); coll.objects.link(o)
 
 def inst(coll, loc, rz, s):
     e = bpy.data.objects.new('i', None); e.instance_type = 'COLLECTION'; e.instance_collection = coll
@@ -216,7 +201,7 @@ def desert(v):
         w = fbm(x, y, 25 + v, 3, 1.5); k = u / .40 + .35 * w; f = k - np.floor(k)
         dune = np.where(f < .72, (f / .72) ** 1.5, ((1 - f) / .28) ** 1.0)
         rip = np.sin((y * math.cos(a * .3) + x * .35) * 105 + 9 * fbm(x, y, 28, 3, 3)) * .0022
-        return (dune * .15 * (.35 + w) + rip) * rise(hexd(x, y, FLAT), .04, .25)
+        return (dune * .085 * (.35 + w) + rip) * rise(hexd(x, y, FLAT), .04, .25)
     z = h(x, y); n = fbm(x, y, 95 + v, 5, 7)
     c = mix(lin('#dcc9a4'), lin('#f0e2c4'), smooth(.3, .7, n))
     ground(x, y, z, F, margin(c, d, x, y, v + 50), mat('g', attr='col', rough=.95, bump=.25, bscale=90))

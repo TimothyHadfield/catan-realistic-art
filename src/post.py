@@ -20,8 +20,8 @@ hx = lambda h: np.array([int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)])
 tohex = lambda c: '#%02x%02x%02x' % tuple(int(round(v * 255)) for v in np.clip(c, 0, 1))
 
 # mean colour each terrain is moved to (keeps its texture). Chosen so no pair is close, colour-blind sight included
-TARGET = dict(wood='#24451f', brick='#a4442a', sheep='#76b84a', wheat='#edb93a', ore='#7d899c', desert='#e6d5b2', gold='#8a5a1c', fog='#a9b8ca')
-SEA = '#1f5f86'
+TARGET = dict(wood='#1c3112', brick='#b3532a', sheep='#7dab6c', wheat='#fcbf40', ore='#687988', desert='#f2e8d2', gold='#5e4534', fog='#b6c6d3')
+SEA = '#10517d'
 
 def load(n): return np.asarray(Image.open(os.path.join(SRC, n + '.png')).convert('RGBA')).astype(float) / 255
 def exists(n): return os.path.exists(os.path.join(SRC, n + '.png'))
@@ -54,7 +54,7 @@ for f in sorted(glob.glob(os.path.join(SRC, '*.png'))):
     if k == 'sheep': keep = np.clip((.42 - L[..., 0]) / .08, 0, 1)[..., None]; G = G * (1 - keep) + L * keep
     c = l2s(unlab(G * w + L * (1 - w)))
     a = np.dstack([c, a[..., 3]])
-    means.setdefault(k, []).append(s2l(c)[see].mean(0)); sizes[n] = save(a, n, 76)
+    means.setdefault(k, []).append(s2l(c)[see].mean(0)); sizes[n] = save(a, n, 80)
 
 # ---------------------------------------------------------------- sea and table: seamless, made with numpy
 def pnoise(n, beta, seed, sx=1, sy=1, lo=0, hi=1e9):
@@ -92,13 +92,15 @@ def over(top, bot):
     ta, ba = top[..., 3:], bot[..., 3:]; oa = ta + ba * (1 - ta)
     return np.dstack([(top[..., :3] * ta + bot[..., :3] * ba * (1 - ta)) / np.maximum(oa, 1e-6), oa])
 def solid(al, col): return np.dstack([np.broadcast_to(np.array(col), al.shape + (3,)), al])
-def dress(a, dark=3.0, pale=0, shadow=True, pad=12):
+KP = 1.6     # pieces are rendered at 1.6 x the pixels per radius in FR
+def dress(a, dark=3.0, pale=0, shadow=True, pad=20):
+    dark *= KP; pale *= KP
     a = np.pad(a, ((pad, pad), (pad, pad), (0, 0))); al = a[..., 3]; o = a
     if dark: o = over(o, solid(dil(al, dark), hx('#17110c')))
     if pale: o = over(o, solid(dil(al, dark + pale), hx('#f6ecd4')))
     if shadow:
-        s = np.asarray(Image.fromarray((o[..., 3] * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(3.2))).astype(float) / 255
-        s = np.roll(np.roll(s, 4, 1), 4, 0); o = over(o, solid(s * .5, (0, 0, 0)))
+        s = np.asarray(Image.fromarray((o[..., 3] * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(5))).astype(float) / 255
+        s = np.roll(np.roll(s, 6, 1), 6, 0); o = over(o, solid(s * .5, (0, 0, 0)))
     return o
 atlas = {}
 STYLE = {'robber': (2.4, 3.0), 'pirate': (2.4, 3.0), 'barb': (3, 0), 'token': (0, 0), 'pier': (1.6, 0), 'die': (0, 0), 'res': (2.2, 0), 'wall': (2.2, 0), 'metro': (2.8, 0)}
@@ -107,11 +109,11 @@ def sheet(name, items, q=82, extra=None):
     if not items: return
     ims = []
     for i in items:
-        base = i.split('_')[0]; k = base.rstrip('0123456789'); t, ppu, tx, tz = FR[k]; d, p = STYLE.get(k, (3.0, 0))
+        base = i.split('_')[0]; k = base.rstrip('0123456789'); t, ppu, tx, tz = FR[k]; ppu *= KP; d, p = STYLE.get(k, (3.0, 0))
         a = dress(load(i), d, p); H, W = a.shape[:2]; ax, ay = W / 2 - tx * ppu, H / 2 + tz * math.sin(math.radians(t)) * ppu      # where the scene's ground point 0,0 falls
         ys, xs = np.where(a[..., 3] > .02); x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
         ims.append((base, a[y0:y1, x0:x1], ax - x0, ay - y0, ppu))
-    ims.sort(key=lambda t: -t[1].shape[0]); LIM = 560; x = y = rowh = 0; pos = []; wmax = 0
+    ims.sort(key=lambda t: -t[1].shape[0]); LIM = 900; x = y = rowh = 0; pos = []; wmax = 0
     for b, a, ax, ay, ppu in ims:
         h, w = a.shape[:2]
         if x and x + w > LIM: x = 0; y += rowh + 2; rowh = 0
